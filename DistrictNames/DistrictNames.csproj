@@ -1,0 +1,139 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+    DistrictNames.csproj   CS2 mod: "District Names" [DN]
+    - CS2 toolchain supplies TargetFramework and game reference resolution.
+    - No LangVersion override: CS2 toolchain stays on the supported C# version.
+    - Nullable stays enabled to match River-Mochi mod defaults.
+    - No external CS2Shared import: the few helpers this mod needs are local copies in Utils/.
+    -->
+
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <Configurations>Debug;Release</Configurations>
+
+        <!-- Paradox Mods publish config -->
+        <PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
+
+        <!-- Only set this if overriding the Managed path is required -->
+        <CustomManagedPath></CustomManagedPath>
+
+        <Nullable>enable</Nullable>
+
+        <!-- Code quality: enable modern analyzer checks without requiring XML docs. -->
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <AnalysisMode>Recommended</AnalysisMode>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+        <!-- Versioning: single source of truth -->
+        <Version>1.0.1</Version>
+        <AssemblyVersion>$(Version).0</AssemblyVersion>
+        <FileVersion>$(Version).0</FileVersion>
+
+        <!-- Assembly identity -->
+        <RootNamespace>DistrictNames</RootNamespace>
+        <AssemblyName>DistrictNames</AssemblyName>
+        <AssemblyTitle>District Names</AssemblyTitle>
+        <Product>District Names</Product>
+        <Copyright>Copyright © 2026 River-Mochi</Copyright>
+
+        <!-- Allow Scripts either beside this project (/src/Scripts) or at repo root (/Scripts). -->
+        <PublishConfigScript>$(MSBuildProjectDirectory)\Scripts\Update-PublishConfig.ps1</PublishConfigScript>
+        <PublishConfigScript Condition="!Exists('$(PublishConfigScript)')">$(MSBuildProjectDirectory)\..\Scripts\Update-PublishConfig.ps1</PublishConfigScript>
+    </PropertyGroup>
+
+    <!-- Imports must be after PropertyGroup block -->
+    <!-- Let the CS2 toolchain provide TargetFramework and resolve refs -->
+    <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.props" />
+
+    <Import Project="$([System.Environment]::GetEnvironmentVariable('CSII_TOOLPATH', 'EnvironmentVariableTarget.User'))\Mod.targets" />
+
+    <ItemGroup>
+        <!-- Ensure game/Unity/Colossal refs are not copied to output -->
+        <Reference Include="Game">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.Core">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.Logging">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.IO.AssetDatabase">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.UI">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.UI.Binding">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.Localization">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.Mathematics">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Colossal.Collections">
+            <Private>false</Private>
+        </Reference>
+<Reference Include="UnityEngine.CoreModule">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.Burst">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.Collections">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.Entities">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.Mathematics">
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.InputSystem">
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Update="System">
+            <Private>false</Private>
+        </Reference>
+        <Reference Update="System.Core">
+            <Private>false</Private>
+        </Reference>
+        <Reference Update="System.Data">
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <!-- Link CS2 Mod toolchain files in Properties/ for easy viewing -->
+    <ItemGroup>
+        <None Include="$(ModPropsFile)" Link="Properties\Mod.props" />
+        <None Include="$(ModTargetsFile)" Link="Properties\Mod.targets" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="Localization\" />
+        <Folder Include="Systems\" />
+        <Folder Include="Utils\" />
+    </ItemGroup>
+
+    <!-- AUTO UPDATE PublishConfiguration ModVersion using CSPROJ as source of truth. -->
+    <Target Name="UpdatePublishConfigVersion" BeforeTargets="Build" Condition="Exists('$(PublishConfigScript)') AND Exists('$(MSBuildProjectDirectory)\$(PublishConfigurationPath)')">
+
+        <Message Text="$(AssemblyTitle) PublishConfig: syncing ModVersion + normalizing EOL/BOM + left-aligning blocks..." Importance="high" />
+
+        <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(PublishConfigScript)&quot; -Path &quot;$(MSBuildProjectDirectory)\$(PublishConfigurationPath)&quot; -Version &quot;$(Version)&quot; -Eol lf -LeftAlignBlocks" />
+    </Target>
+
+    <Target Name="CopySvgFiles" AfterTargets="DeployWIP" Condition="Exists('$(ProjectDir)UI\images')">
+        <ItemGroup>
+            <SvgFiles Include="$(ProjectDir)UI\images\*.*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(SvgFiles)" DestinationFiles="@(SvgFiles->'$(DeployDir)\images\%(RecursiveDir)%(Filename)%(Extension)')" />
+    </Target>
+
+
+</Project>
