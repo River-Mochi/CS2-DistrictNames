@@ -7,8 +7,8 @@
 // ================= </copyright> ======================
 
 // File: Utils/ShellOpen.cs
-// Version: 0.3.0
-// Purpose: file/folder opening helpers for CS2 Options UI buttons.
+// Version: 0.3.1
+// Purpose: File/folder opening helpers for CS2 Options UI buttons.
 // Based on River-Mochi shared CS2 utilities.
 
 namespace CS2Shared.RiverMochi
@@ -32,7 +32,9 @@ namespace CS2Shared.RiverMochi
             if (!string.IsNullOrWhiteSpace(modId))
             {
                 s_ModId = Path.GetFileNameWithoutExtension(modId.Trim());
-                LogUtils.Configure(s_ModId);
+
+                // Also configures LogUtils default logger, so short LogUtils.Info(...) calls work.
+                LogUtils.Configure(s_ModId, log);
             }
 
             if (!string.IsNullOrWhiteSpace(modTag))
@@ -128,7 +130,12 @@ namespace CS2Shared.RiverMochi
                     return;
                 }
 
-                TryOpenWithUnityFileUrl(fullPath, isFolder);
+                if (TryOpenWithUnityFileUrl(fullPath, isFolder))
+                {
+                    return;
+                }
+
+                LogInfo(logLabel, "could not open path: " + fullPath);
             }
             catch (Exception ex)
             {
@@ -206,9 +213,8 @@ namespace CS2Shared.RiverMochi
 
                 return true;
             }
-            catch (Exception ex)
+            catch
             {
-                LogWarn("ShellOpen", "OS shell failed: " + ex.GetType().Name + ": " + ex.Message, ex);
                 return false;
             }
         }

@@ -12,12 +12,12 @@
 
 namespace DistrictNames.Settings
 {
+    using System;
     using Colossal.IO.AssetDatabase;
     using Game.Input;
     using Game.Modding;
     using Game.Settings;
     using Game.UI;
-    using System;
     using UnityEngine;
 
     [FileLocation("ModsSettings/DistrictNames/DistrictNames")]
@@ -54,7 +54,7 @@ namespace DistrictNames.Settings
         // Actions tab — Key bindings
         // -----------------------------------------------------------------------
 
-        [SettingsUIKeyboardBinding(BindingKeyboard.Period, Mod.kToggleDistrictNamesActionName)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.Backslash, Mod.kToggleDistrictNamesActionName, ctrl: true)]
         [SettingsUISection(Actions, kKeyBindings)]
         public ProxyBinding ToggleDistrictNamesBinding { get; set; }
 
